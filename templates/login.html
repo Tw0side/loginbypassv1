@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Academy — Student Login</title>
+
+  <!-- Same external jQuery the original uses; safe to keep for a lab -->
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+
+  <style>
+    body { font-family: sans-serif; background: #f5f5f5; margin: 0; }
+    .login-section { min-height: 90vh; display: flex; align-items: center; justify-content: center; }
+    .form-side { background: #fff; padding: 32px; width: 360px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .form-side h2 { margin-top: 0; }
+    .pass-box { position: relative; }
+    .eye { position: absolute; right: 8px; top: 10px; cursor: pointer; font-size: 12px; color: #666; }
+    input[type=text], input[type=password] { width: 100%; padding: 10px; margin: 6px 0; box-sizing: border-box; }
+    input[type=submit] { width: 100%; padding: 10px; background: #2b6cb0; color: #fff; border: 0; cursor: pointer; }
+    .error { color: #c00; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- VULN A: CSRF token is generated client-side, stored in a JS-readable cookie.
+     A malicious page can read document.cookie and replay the token.
+     Source: document.cookie   Sink: request body / header on POST. -->
+<script>
+(function () {
+  var name = "lab_csrf";
+  function readCookie(n) {
+    var parts = document.cookie.split("; ");
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].indexOf("=");
+      if (parts[i].substring(0, p) === n) return decodeURIComponent(parts[i].substring(p + 1));
+    }
+    return "";
+  }
+  if (!readCookie(name)) {
+    var bytes = new Uint8Array(32);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    var hex = "";
+    for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
+    document.cookie = name + "=" + hex + "; path=/; SameSite=Lax";
+  }
+  // Expose the token in a hidden field too — VULN: no HttpOnly, no server issue
+  document.addEventListener("DOMContentLoaded", function () {
+    var f = document.getElementById("csrfField");
+    if (f) f.value = readCookie(name);
+  });
+})();
+</script>
+
+<section class="login-section">
+  <div class="form-side login-form step1">
+    <h2>Welcome <span>Back!</span></h2>
+
+    <form action="/verifylogin" method="post" id="loginForm">
+      <input type="text" id="username" name="username" placeholder="Student ID" tabindex="1">
+
+      <div class="pass-box">
+        <input type="password" id="password" name="password" placeholder="Password" tabindex="2">
+        <p class="eye" id="togglePassword"><span>Show</span></p>
+      </div>
+
+      <!-- VULN B: redirect is taken from the query string and posted to the server
+           without an allowlist. Server will use it as the post-login target.
+           Source: URL ?redirect=   Sink: response.location on the server. -->
+      <input type="hidden" name="redirect" id="redirectField" value="">
+
+      <!-- VULN C: cid (client id) is taken from the query string and posted.
+           Server uses it to select which tenant/portal to log into.
+           Source: URL ?cid=   Sink: server-side tenant lookup. -->
+      <input type="hidden" name="cid" id="cidField" value="">
+
+      <!-- VULN A sink: client-side CSRF token, readable and settable by JS -->
+      <input type="hidden" name="csrf" id="csrfField" value="">
+
+      <p class="mt-3"><a href="/forgotpassword">Forgot Password?</a></p>
+      <input type="submit" name="submit" value="Login">
+    </form>
+
+    <p>Don’t have an account? <a href="/signup">Sign up</a></p>
+  </div>
+</section>
+
+<script>
+$(document).ready(function () {
+  // Show/hide password (same as original)
+  $("#togglePassword").on("click", function () {
+    var p = document.getElementById("password");
+    p.type = p.type === "password" ? "text" : "password";
+    this.textContent = p.type === "password" ? "Show" : "Hide";
+  });
+
+  // Populate redirect and cid from query string — VULN B and C source
+  (function () {
+    var params = new URLSearchParams(location.search);
+    document.getElementById("redirectField").value = params.get("redirect") || "";
+    document.getElementById("cidField").value = params.get("cid") || "";
+  })();
+
+  // VULN D: client-side validation only. Server must re-validate; if it doesn't,
+  // a student can bypass this with curl and submit any username.
+  $("#loginForm").validate({
+    rules: {
+      username: { required: true, digits: true, minlength: 6, maxlength: 6 },
+      password: { required: true, minlength: 1 }
+    },
+    messages: {
+      username: { minlength: "Student ID must be 6 digits", maxlength: "Student ID must be 6 digits" }
+    },
+    submitHandler: function (form) {
+      form.submit(); // if server has no validation, this is bypassable
+    }
+  });
+});
+</script>
+
+<!-- VULN E: debug comment left in the page. In a lab this teaches "look at the
+     HTML source, not just the UI". Remove in the "fixed" version. -->
+<!-- TODO before prod: remove test account demo / demo / 123456 -->
+
+</body>
+</html>

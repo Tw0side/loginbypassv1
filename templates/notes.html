@@ -1,0 +1,35 @@
+{% extends "portal_base.html" %}
+{% block title %}Course Notes — Lab Academy{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Course Notes</h1>
+    <p>Shared notes for {{ portal_name }}.</p>
+  </div>
+  <span class="pill">{{ portal_name }}</span>
+</div>
+
+<div class="card">
+  <h2>Post a note</h2>
+  <div class="body">
+    <form method="post" action="/notes">
+      <textarea name="body" rows="4" placeholder="Write a note for your class..."></textarea>
+      <button class="btn" type="submit">Post note</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent notes</h2>
+  <div class="body">
+    {% for n in notes %}
+      <div class="note">
+        <div class="note-meta">{{ n["author"] }} · {{ n["created"] }}</div>
+        <div class="note-body">{{ n["body"]|safe }}</div>
+      </div>
+    {% else %}
+      <p class="muted">No notes yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

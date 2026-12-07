@@ -1,0 +1,19 @@
+# Local database (regenerate with: python seed.py)
+lab.db
+lab.db-journal
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Downloaded tunnel binary (run: ./bin/get_cloudflared.sh)
+bin/cloudflared
+bin/cloudflared.part
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp

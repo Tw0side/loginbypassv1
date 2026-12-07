@@ -1,0 +1,3 @@
+# Demo secrets for the LFI exercise (not real)
+PAYMENT_API_KEY=sk_lab_fake_51H8x
+SMTP_PASSWORD=not-a-real-smtp-password

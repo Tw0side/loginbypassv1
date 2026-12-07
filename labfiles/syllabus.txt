@@ -1,0 +1,10 @@
+LAB ACADEMY — WEB APPLICATION SECURITY
+
+Week 1: HTTP, cookies, sessions
+Week 2: Authentication and access control
+Week 3: Injection (SQL)
+Week 4: Cross-site scripting and CSRF
+Week 5: File handling and SSRF
+Week 6: Deserialization and reporting
+
+Assessment: one written report per lab, due Friday 18:00.

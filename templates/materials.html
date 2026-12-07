@@ -1,0 +1,34 @@
+{% extends "portal_base.html" %}
+{% block title %}Course Materials — Lab Academy{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Course Materials</h1>
+    <p>Open a file from the shared materials folder, or preview a link.</p>
+  </div>
+  <span class="pill">{{ portal_name }}</span>
+</div>
+
+<div class="card">
+  <h2>Open a file</h2>
+  <div class="body">
+    <p class="muted">
+      Quick links:
+      <a href="/materials?file=syllabus.txt">syllabus.txt</a> ·
+      <a href="/materials?file=week1.txt">week1.txt</a> ·
+      <a href="/materials?file=week2.txt">week2.txt</a>
+    </p>
+    <form method="get" action="/materials">
+      <input type="text" name="file" value="{{ name }}" placeholder="filename or https://... URL">
+      <button class="btn" type="submit">Open</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>{{ name }}</h2>
+  <div class="body">
+    <pre>{{ content }}</pre>
+  </div>
+</div>
+{% endblock %}

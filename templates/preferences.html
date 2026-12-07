@@ -1,0 +1,38 @@
+{% extends "portal_base.html" %}
+{% block title %}Preferences — Lab Academy{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Preferences</h1>
+    <p>Saved in a cookie on this browser.</p>
+  </div>
+  <span class="pill">{{ portal_name }}</span>
+</div>
+
+{% if message %}
+<div class="card">
+  <div class="body"><p>{{ message }}</p></div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Dashboard preferences</h2>
+  <div class="body">
+    <form method="post" action="/preferences">
+      <label class="muted">Theme
+        <select name="theme">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label class="muted">Layout
+        <select name="layout">
+          <option value="grid">Grid</option>
+          <option value="list">List</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Save preferences</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

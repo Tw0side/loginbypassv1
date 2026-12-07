@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Academy — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #eef1f5; margin: 0; color: #1f2937; }
+    .lab-banner { background: #c00; color: #fff; text-align: center; padding: 10px; font-weight: 700; letter-spacing: .3px; }
+    .topbar { background: #1f3a5f; color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-size: 18px; font-weight: 700; }
+    .brand span { color: #7fb2e5; }
+    .userbox { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: #2b6cb0; display: grid; place-items: center; font-weight: 700; }
+    .userbox a { color: #cfe0f3; text-decoration: none; border: 1px solid #4a6b91; padding: 6px 10px; border-radius: 4px; }
+    .userbox a:hover { background: #2b4d75; }
+    .nav { background: #fff; border-bottom: 1px solid #dde3ea; padding: 0 24px; display: flex; gap: 4px; }
+    .nav a { padding: 12px 14px; color: #4b5563; text-decoration: none; font-size: 14px; border-bottom: 2px solid transparent; }
+    .nav a.active { color: #2b6cb0; border-bottom-color: #2b6cb0; font-weight: 600; }
+    .wrap { max-width: 1040px; margin: 24px auto; padding: 0 20px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+    .page-head h1 { margin: 0; font-size: 24px; }
+    .page-head p { margin: 4px 0 0; color: #6b7280; font-size: 14px; }
+    .pill { display: inline-block; background: #e0ecf9; color: #1f3a5f; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stat { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 16px 18px; }
+    .stat .label { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; }
+    .stat .value { font-size: 26px; font-weight: 700; margin-top: 6px; color: #1f3a5f; }
+    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; align-items: start; }
+    .card { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; overflow: hidden; margin-bottom: 18px; }
+    .card h2 { font-size: 15px; margin: 0; padding: 14px 18px; border-bottom: 1px solid #eef1f5; color: #374151; }
+    .card .body { padding: 6px 18px 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 11px 6px; border-bottom: 1px solid #eef1f5; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; }
+    tr:last-child td { border-bottom: 0; }
+    .progress { background: #e5e7eb; border-radius: 999px; height: 7px; width: 110px; overflow: hidden; }
+    .progress > i { display: block; height: 100%; background: #2b6cb0; border-radius: 999px; }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+    .tag.ok { background: #e6f4ea; color: #1e7e34; }
+    .tag.due { background: #fdecea; color: #b3261e; }
+    .tag.soon { background: #fff4e5; color: #9a6700; }
+    ul.list { list-style: none; margin: 0; padding: 0; }
+    ul.list li { padding: 11px 0; border-bottom: 1px solid #eef1f5; font-size: 14px; }
+    ul.list li:last-child { border-bottom: 0; }
+    ul.list small { display: block; color: #6b7280; margin-top: 3px; }
+    .footer { text-align: center; color: #9aa3af; font-size: 12px; padding: 24px 0 36px; }
+    @media (max-width: 820px) { .stats { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="lab-banner">LAB ONLY — do not enter real credentials</div>
+
+  <div class="topbar">
+    <div class="brand">Lab <span>Academy</span></div>
+    <div class="userbox">
+      <div class="avatar">{{ username[:2]|upper }}</div>
+      <div>
+        <div><strong>{{ username }}</strong></div>
+        <div style="font-size:12px;color:#a9c1dc;">{{ role|capitalize }} · {{ portal_name }}</div>
+      </div>
+      <a href="/logout">Log out</a>
+    </div>
+  </div>
+
+  <div class="nav">
+    <a class="active" href="/dashboard">Dashboard</a>
+    <a href="/notes">Notes</a>
+    <a href="/materials">Materials</a>
+    <a href="/tools/ping">Diagnostics</a>
+    <a href="/tools/fetch">Link Preview</a>
+    <a href="/preferences">Preferences</a>
+  </div>
+
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>Welcome, {{ username }}</h1>
+        <p>Here is what is happening in your courses this week.</p>
+      </div>
+      <span class="pill">{{ portal_name }}</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Enrolled courses</div>
+        <div class="value">3</div>
+      </div>
+      <div class="stat">
+        <div class="label">Assignments due</div>
+        <div class="value">2</div>
+      </div>
+      <div class="stat">
+        <div class="label">Current GPA</div>
+        <div class="value">3.6</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>My Courses</h2>
+          <div class="body">
+            <table>
+              <thead>
+                <tr><th>Course</th><th>Instructor</th><th>Progress</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% if portal_name == "portal-b" %}
+                <tr><td>Cloud Fundamentals</td><td>M. Okafor</td><td><div class="progress"><i style="width:35%"></i></div></td><td><span class="tag ok">Active</span></td></tr>
+                <tr><td>Linux Administration</td><td>S. Iqbal</td><td><div class="progress"><i style="width:60%"></i></div></td><td><span class="tag ok">Active</span></td></tr>
+                <tr><td>Scripting for Ops</td><td>R. Chen</td><td><div class="progress"><i style="width:20%"></i></div></td><td><span class="tag soon">Starting</span></td></tr>
+                {% else %}
+                <tr><td>Web Application Security</td><td>A. Rahman</td><td><div class="progress"><i style="width:72%"></i></div></td><td><span class="tag ok">Active</span></td></tr>
+                <tr><td>Database Systems</td><td>L. Novak</td><td><div class="progress"><i style="width:48%"></i></div></td><td><span class="tag ok">Active</span></td></tr>
+                <tr><td>Computer Networks</td><td>J. Patel</td><td><div class="progress"><i style="width:25%"></i></div></td><td><span class="tag soon">Starting</span></td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Upcoming Assignments</h2>
+          <div class="body">
+            <table>
+              <thead>
+                <tr><th>Title</th><th>Course</th><th>Due</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Lab 4 — Input Validation</td><td>Web Application Security</td><td>Fri 18:00</td><td><span class="tag due">Due soon</span></td></tr>
+                <tr><td>Quiz 2 — Normalization</td><td>Database Systems</td><td>Mon 09:00</td><td><span class="tag soon">Open</span></td></tr>
+                <tr><td>Reading — Chapter 6</td><td>Computer Networks</td><td>Next Wed</td><td><span class="tag ok">Submitted</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Announcements</h2>
+          <div class="body">
+            <ul class="list">
+              <li>Midterm schedule posted<small>Academic Office · 2 hours ago</small></li>
+              <li>Library extended hours this week<small>Library · yesterday</small></li>
+              <li>Lab 4 submissions now open<small>A. Rahman · 2 days ago</small></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Student Tools</h2>
+          <div class="body">
+            <ul class="list">
+              <li><a href="/notes">Course notes</a><small>Share notes with your class</small></li>
+              <li><a href="/materials">Course materials</a><small>Open files and links</small></li>
+              <li><a href="/tools/ping">Network diagnostics</a><small>Check host reachability</small></li>
+              <li><a href="/tools/fetch">Link preview</a><small>Preview a course link</small></li>
+              <li><a href="/preferences">Preferences</a><small>Theme and layout</small></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Account</h2>
+          <div class="body">
+            <ul class="list">
+              <li>Student ID<small>{{ username }}</small></li>
+              <li>Portal<small>{{ portal_name }} (id {{ portal_id }})</small></li>
+              <li>Role<small>{{ role }}</small></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">Lab Academy · demonstration data only</div>
+  </div>
+</body>
+</html>

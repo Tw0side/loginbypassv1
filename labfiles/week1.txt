@@ -1,0 +1,8 @@
+Week 1 — HTTP basics
+
+- Requests: method, path, headers, body
+- Responses: status codes, headers, body
+- Cookies: Set-Cookie, Cookie, HttpOnly, Secure, SameSite
+- Sessions: server-side state keyed by a session identifier
+
+Exercise: capture the login POST in Burp and list every parameter.

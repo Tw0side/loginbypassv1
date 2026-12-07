@@ -1,0 +1,23 @@
+{% extends "portal_base.html" %}
+{% block title %}Link Preview — Lab Academy{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Link Preview</h1>
+    <p>Preview a course link without leaving the portal.</p>
+  </div>
+  <span class="pill">{{ portal_name }}</span>
+</div>
+
+<div class="card">
+  <h2>Fetch a URL</h2>
+  <div class="body">
+    <form method="post" action="/tools/fetch">
+      <input type="text" name="url" value="{{ url }}" placeholder="https://example.com/resource">
+      <button class="btn" type="submit">Fetch</button>
+    </form>
+    {% if status %}<p class="muted">HTTP status: {{ status }}</p>{% endif %}
+    {% if body %}<pre>{{ body }}</pre>{% endif %}
+  </div>
+</div>
+{% endblock %}

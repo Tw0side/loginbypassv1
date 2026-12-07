@@ -1,0 +1,9 @@
+Week 2 — Authentication and access control
+
+- Client-side validation is not a security control
+- Password storage: never plaintext
+- Rate limiting and lockout
+- Authorization: check ownership on every object access
+- Multi-tenant systems must verify membership before switching tenant
+
+Exercise: compare the browser rule for the Student ID with what the server accepts.

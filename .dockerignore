@@ -1,0 +1,6 @@
+lab.db
+__pycache__/
+*.pyc
+bin/
+.git/
+WRITEUP_BURP.md
